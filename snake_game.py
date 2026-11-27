@@ -9,20 +9,20 @@ import pygame
 # ============================================================
 #  PART 1: GAME SETTINGS  (safe to change: start here!)
 # ============================================================
-GAME_TITLE = "Snake"
+GAME_TITLE = "Bunales'snekey"
 CELL_SIZE = 25           # size of one square, in pixels
-GRID_WIDTH = 30          # how many squares across
-GRID_HEIGHT = 30         # how many squares down
-SPEED = 8                # moves per second: higher = faster snake
+GRID_WIDTH = 32          # how many squares across
+GRID_HEIGHT = 24         # how many squares down
+SPEED = 15                # moves per second: higher = faster snake
 START_LENGTH = 3         # how long the snake is at the start
 POINTS_PER_FOOD = 1      # score for each food eaten
 GROW_PER_FOOD = 1        # how many squares the snake grows per food
-WALLS_KILL = True        # False = snake goes through walls to the other side
+WALLS_KILL = False        # False = snake goes through walls to the other side
 
 # Colors are (red, green, blue), each from 0 to 255
 BACKGROUND_COLOR = (20, 24, 38)
 GRID_COLOR = (32, 38, 56)
-SNAKE_COLOR = (90, 220, 110)
+SNAKE_COLOR = (255, 200, 0)
 HEAD_COLOR = (50, 150, 80)
 FOOD_COLOR = (235, 80, 80)
 TEXT_COLOR = (240, 240, 240)
@@ -95,6 +95,7 @@ def draw_game(snake, food, score):
 snake, direction, food, score, grow = new_game()
 game_over = False
 running = True
+high_score = 0
 
 while running:
     # ---- 1. EVENTS: read the keyboard ----
@@ -109,13 +110,13 @@ while running:
                 elif event.key == pygame.K_q:                # Q = quit
                     running = False
             # The "!=" checks stop the snake from turning back into itself
-            elif event.key == pygame.K_UP and direction != (0, 1):
+            elif event.key in (pygame.K_UP, pygame.K_W) and direction != (0, 1):
                 direction = (0, -1)
-            elif event.key == pygame.K_DOWN and direction != (0, -1):
+            elif event.key in (pygame.K_DOWN, pygame.K_S) and direction != (0, -1):
                 direction = (0, 1)
-            elif event.key == pygame.K_LEFT and direction != (1, 0):
+            elif event.key in (pygame.K_LEFT, pygame.K_A) and direction != (1, 0):
                 direction = (-1, 0)
-            elif event.key == pygame.K_RIGHT and direction != (-1, 0):
+            elif event.key in (pygame.K_RIGHT, pygame.K_D) and direction != (-1, 0):
                 direction = (1, 0)
 
     # ---- 2. UPDATE: move the snake and check what happened ----
@@ -138,6 +139,7 @@ while running:
                 score = score + POINTS_PER_FOOD
                 grow = grow + GROW_PER_FOOD
                 food = place_food(snake)
+                SPEED = SPEED + 1
             if grow > 0:
                 grow = grow - 1                              # keep the tail: snake grows
             else:
@@ -145,6 +147,9 @@ while running:
 
     # ---- 3. DRAW: paint the new frame ----
     draw_game(snake, food, score)
+    if score > high_score:
+        high_score = score
+    draw_text("Best: " + str(high_score), 40)
     if game_over:
         draw_text("GAME OVER", HEIGHT // 2 - 40)
         draw_text("Score: " + str(score) + "   R = play again   Q = quit", HEIGHT // 2)
